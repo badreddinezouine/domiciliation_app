@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DomiGest — {% block title %}Gestion de Domiciliation{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.rtl.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+<div class="app">
+    <!-- Rail latéral gauche (icônes) -->
+    <div class="rail">
+        <div class="rail-logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+        </div>
+        <div class="ri {% if request.endpoint == 'dashboard.index' %}on{% endif %}" title="Tableau de bord" onclick='window.location.href="{{ url_for("dashboard.index") }}"'>⊞</div>
+        <div class="ri {% if request.endpoint and request.endpoint.startswith('contrats.') %}on{% endif %}" title="Contrats" onclick='window.location.href="{{ url_for("contrats.list_contrats") }}"'>≡</div>
+        <div class="ri" title="Nouveau contrat" onclick='window.location.href="{{ url_for("contrats.add_contrat") }}"'>+</div>
+        <div class="ri" title="Sociétés" onclick='window.location.href="{{ url_for("societes.list_societes") }}"'>⬡</div>
+        <div class="ri" title="Factures" onclick='window.location.href="{{ url_for("factures.list_factures") }}"'>◈</div>
+        <div class="ri" title="Gérants" onclick='window.location.href="{{ url_for("gerants.list_gerants") }}"'>👤</div>
+        <div class="rail-sep"></div>
+        <div class="ri" title="Comptables" onclick='window.location.href="{{ url_for("comptables.list_comptables") }}"'>📊</div>
+        <div class="rail-foot">
+            <div class="ri" title="Déconnexion" onclick='window.location.href="{{ url_for("auth.logout") }}"'>⤿</div>
+            <div class="avatar">AD</div>
+        </div>
+    </div>
+
+    <!-- Sidebar menu (optionnel, peut être intégré dynamiquement) -->
+    <div class="sidebar">
+        <div class="sb-top">
+            <div class="sb-stat-block">
+                <div class="sb-stat-big" id="sb-stats">...</div>
+                <div class="sb-stat-lbl">CONTRATS ACTIFS</div>
+                <div class="sb-mini-bars" id="sb-bars"></div>
+            </div>
+            <div class="sb-section-name">Gestion</div>
+            <div class="sb-link {% if request.endpoint == 'dashboard.index' %}on{% endif %}" onclick='window.location.href="{{ url_for("dashboard.index") }}"'>
+                <div class="sb-link-label"><div class="sb-link-dot"></div>Tableau de bord</div>
+            </div>
+            <div class="sb-link {% if request.endpoint and 'contrats' in request.endpoint %}on{% endif %}" onclick='window.location.href="{{ url_for("contrats.list_contrats") }}"'>
+                <div class="sb-link-label"><div class="sb-link-dot"></div>Contrats</div>
+                <span class="sb-count" id="cnt-contrats">0</span>
+            </div>
+            <div class="sb-link" onclick='window.location.href="{{ url_for("societes.list_societes") }}"'>
+                <div class="sb-link-label"><div class="sb-link-dot"></div>Sociétés</div>
+                <span class="sb-count" id="cnt-societes">0</span>
+            </div>
+            <div class="sb-link" onclick='window.location.href="{{ url_for("gerants.list_gerants") }}"'>
+                <div class="sb-link-label"><div class="sb-link-dot"></div>Gérants</div>
+                <span class="sb-count" id="cnt-gerants">0</span>
+            </div>
+            <div class="sb-sep"></div>
+            <div class="sb-section-name">Finance</div>
+            <div class="sb-link" onclick='window.location.href="{{ url_for("factures.list_factures") }}"'>
+                <div class="sb-link-label"><div class="sb-link-dot"></div>Factures</div>
+                <span class="sb-count" id="cnt-factures">0</span>
+            </div>
+            <div class="sb-link" onclick='window.location.href="{{ url_for("renouvellements.add_renouvellement", ref=0) }}"'>
+                <div class="sb-link-label"><div class="sb-link-dot"></div>Renouvellements</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zone principale -->
+    <div class="main">
+        <div class="topbar">
+            <div class="tb-breadcrumb">DomiGest / {% block breadcrumb %}{% endblock %}</div>
+            <div class="tb-spacer"></div>
+            <div class="tb-search">
+                <span style="color:var(--chalk3);font-size:12px;">⌕</span>
+                <input type="text" id="global-search" placeholder="Rechercher société, ICE, référence…">
+            </div>
+            <button class="tb-btn ghost" onclick='window.location.href="{{ url_for("contrats.list_contrats") }}?export=csv"'>📥 Exporter</button>
+            <button class="tb-btn" onclick='window.location.href="{{ url_for("contrats.add_contrat") }}"'>+ Nouveau contrat</button>
+            <div class="notif" onclick="alert('Notifications à venir')">🔔</div>
+        </div>
+        <div class="screens">
+            <div class="screen on">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script>
+    // Mise à jour dynamique des compteurs dans la sidebar
+    fetch('/api/stats')
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(data => {
+            document.getElementById('sb-stats').innerText = data.actifs || 0;
+            document.getElementById('cnt-contrats').innerText = data.total_contrats || 0;
+            document.getElementById('cnt-societes').innerText = data.total_societes || 0;
+            document.getElementById('cnt-gerants').innerText = data.total_gerants || 0;
+            document.getElementById('cnt-factures').innerText = data.total_factures || 0;
+            // mini bars
+            const bars = document.getElementById('sb-bars');
+            if (bars && data.actifs) {
+                bars.innerHTML = '';
+                for (let i = 0; i < 8; i++) {
+                    let h = 8 + (Math.random() * 20);
+                    bars.innerHTML += `<div class="mb fill" style="height:${h}px;"></div>`;
+                }
+            }
+        })
+        .catch(() => {
+            // Si la stat API n'est pas accessible, on laisse les compteurs à zéro.
+        });
+    // Recherche globale
+    document.getElementById('global-search')?.addEventListener('keyup', function(e) {
+        let val = e.target.value.toLowerCase();
+        document.querySelectorAll('.bt-row:not(.header)').forEach(row => {
+            let text = row.innerText.toLowerCase();
+            row.style.display = text.includes(val) ? '' : 'none';
+        });
+    });
+</script>
+</body>
+</html>

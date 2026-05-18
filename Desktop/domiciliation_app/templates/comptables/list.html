@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Comptables{% endblock %}
+{% block breadcrumb %}Comptables{% endblock %}
+{% block content %}
+<div class="page-hero">
+    <div><div class="page-eyebrow">Prestataires</div><div class="page-h1">COMPTABLES<br><span>Cabinets</span></div></div>
+    <div><button class="tb-btn" onclick='window.location.href="{{ url_for("comptables.add_comptable") }}"'>+ Ajouter</button></div>
+</div>
+<div class="big-table">
+    <div class="bt-row header">
+        <div class="bth">ID</div><div class="bth">Nom du cabinet</div><div class="bth"></div>
+    </div>
+    {% for c in comptables %}
+    <div class="bt-row">
+        <div class="row-cell"><div class="bt-ref">{{ c.id_comptable }}</div></div>
+        <div class="row-cell"><div class="bt-co">{{ c.nom_comptable }}</div></div>
+        <div class="row-cell"><div class="row-acts">
+            <button class="icon-btn" onclick='window.location.href="{{ url_for("comptables.edit_comptable", id=c.id_comptable) }}"'>✏</button>
+            <button class="icon-btn" onclick='if(confirm("Supprimer ce comptable ?")) window.location.href="{{ url_for("comptables.delete_comptable", id=c.id_comptable) }}"'>🗑</button>
+        </div></div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

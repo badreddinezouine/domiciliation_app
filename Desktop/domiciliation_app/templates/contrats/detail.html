@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Contrat #{{ contrat.reference }}{% endblock %}
+{% block breadcrumb %}Contrats / {{ contrat.reference }}{% endblock %}
+{% block content %}
+<div class="detail-grid">
+    <div><div class="detail-hero"><div><div class="dh-ref">{{ contrat.reference }}</div><div class="dh-name">{{ societe.nom_societe }}</div><div class="dh-ice">{{ societe.ice }}</div></div><div><span class="pill {% if date_fin_initial < today %}urgent{% else %}actif{% endif %}">{{ contrat.statut }}</span><div class="dh-actions"><button class="icon-btn" onclick='window.location.href="{{ url_for("contrats.edit_contrat", ref=contrat.reference) }}"'>✏</button><button class="tb-btn" style="background:var(--coral);" onclick='window.location.href="{{ url_for("renouvellements.add_renouvellement", ref=contrat.reference) }}"'>🔄 Renouveler</button></div></div></div>
+        <div class="block"><div class="block-head"><div class="block-title">Chronologie</div></div><div class="block-body"><div class="timeline"><div class="tl-node"><div class="tl-circle done">C</div><div class="tl-content"><div class="tl-head"><span>Contrat initial</span><span>{{ contrat.date_debut }} → {{ date_fin_initial }}</span></div><div class="tl-bar"><div class="tl-fill done" style="width:100%"></div></div></div></div>
+        {% for r in renouvellements %}<div class="tl-node"><div class="tl-circle {% if loop.first %}active{% else %}pending{% endif %}">R{{ r.ordre }}</div><div class="tl-content"><div class="tl-head"><span>Renouvellement {{ r.ordre }}</span><span>{{ r.date_debut }} → {{ r.date_fin }}</span></div><div class="tl-bar"><div class="tl-fill {% if loop.first %}active{% else %}pending{% endif %}" style="width:95%"></div></div></div></div>{% endfor %}</div></div></div>
+    </div>
+    <div><div class="preview-card"><div class="prev-eyebrow">Détails</div><div class="prev-row"><span class="prev-key">Gérant</span><span class="prev-val">{{ gerant.nom_dirigeant }}</span></div><div class="prev-row"><span class="prev-key">Téléphone</span><span class="prev-val">{{ gerant.tel_gerant }}</span></div><div class="prev-row"><span class="prev-key">Comptable</span><span class="prev-val">{{ comptable.nom_comptable if comptable else '-' }}</span></div><div class="prev-row"><span class="prev-key">Facture</span><span class="prev-val">{{ facture.n_facture if facture else 'Non émise' }}</span></div><div class="prev-row"><span class="prev-key">Observation</span><span class="prev-val">{{ contrat.observation or '-' }}</span></div></div></div>
+</div>
+{% endblock %}

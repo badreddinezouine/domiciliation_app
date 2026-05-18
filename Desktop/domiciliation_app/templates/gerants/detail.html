@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Gérant : {{ gerant.nom_dirigeant }}{% endblock %}
+{% block breadcrumb %}Gérants / {{ gerant.cin_gerant }}{% endblock %}
+{% block content %}
+<div class="detail-grid">
+    <div>
+        <div class="detail-hero">
+            <div><div class="dh-ref">{{ gerant.cin_gerant }}</div><div class="dh-name">{{ gerant.nom_dirigeant }}</div><div class="dh-ice">{{ gerant.tel_gerant }}</div></div>
+            <div><div class="dh-actions"><button class="icon-btn" onclick='window.location.href="{{ url_for("gerants.edit_gerant", cin=gerant.cin_gerant) }}"'>✏</button></div></div>
+        </div>
+        <div class="block"><div class="block-head"><div class="block-title">Sociétés associées</div></div>
+        <div class="block-body"><table class="info-table">{% for s in societes %}<tr><td>ICE</td><td>{{ s.ice }}</td></tr><tr><td>Nom société</td><td>{{ s.nom_societe }}</td></tr>{% else %}<tr><td colspan="2">Aucune société</td></tr>{% endfor %}</table></div></div>
+    </div>
+    <div><div class="preview-card"><div class="prev-eyebrow">Coordonnées</div><div class="prev-row"><span class="prev-key">Adresse</span><span class="prev-val">{{ gerant.adresse_gerant }}</span></div><div class="prev-row"><span class="prev-key">Téléphone</span><span class="prev-val">{{ gerant.tel_gerant }}</span></div></div></div>
+</div>
+{% endblock %}

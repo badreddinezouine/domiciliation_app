@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Gérants{% endblock %}
+{% block breadcrumb %}Gérants{% endblock %}
+{% block content %}
+<div class="page-hero">
+    <div><div class="page-eyebrow">Ressources humaines</div><div class="page-h1">GÉRANTS<br><span>Liste complète</span></div></div>
+    <div><button class="tb-btn" onclick='window.location.href="{{ url_for("gerants.add_gerant") }}"'>+ Nouveau gérant</button></div>
+</div>
+<div class="big-table">
+    <div class="bt-row header">
+        <div class="bth">CIN</div><div class="bth">Nom complet</div><div class="bth">Téléphone</div><div class="bth">Adresse</div><div class="bth"></div>
+    </div>
+    {% for g in gerants %}
+    <div class="bt-row" onclick='window.location.href="{{ url_for("gerants.detail_gerant", cin=g.cin_gerant) }}"'>
+        <div class="row-cell"><div class="bt-ref">{{ g.cin_gerant }}</div></div>
+        <div class="row-cell"><div class="bt-co">{{ g.nom_dirigeant }}</div></div>
+        <div class="row-cell"><div class="bt-date">{{ g.tel_gerant }}</div></div>
+        <div class="row-cell"><div class="bt-date" style="font-size:12px;">{{ g.adresse_gerant[:40] }}…</div></div>
+        <div class="row-cell"><div class="row-acts"><button class="icon-btn" onclick="event.stopPropagation();window.location.href='{{ url_for('gerants.edit_gerant', cin=g.cin_gerant) }}'">✏</button></div></div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

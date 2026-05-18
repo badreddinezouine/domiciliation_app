@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Modifier' if facture else 'Ajouter' }} une facture{% endblock %}
+{% block breadcrumb %}Factures / {{ 'Modifier' if facture else 'Ajouter' }}{% endblock %}
+{% block content %}
+<div class="form-layout">
+    <div class="form-block">
+        <div class="form-block-head">
+            <div class="fbh-num">1</div>
+            <div class="fbh-title">Émission de facture</div>
+        </div>
+        <div class="form-body">
+            <form method="POST">
+                <div class="f-grid">
+                    <div class="f-field">
+                        <label class="f-label">N° Facture <em>*</em></label>
+                        <input class="f-input" type="text" name="n_facture" value="{{ facture.n_facture if facture else '' }}" {% if facture %}readonly{% endif %} required placeholder="001/25">
+                        <span class="f-hint">Format : 3 chiffres / 2 chiffres (ex: 013/25)</span>
+                    </div>
+                    <div class="f-field">
+                        <label class="f-label">Date d'émission <em>*</em></label>
+                        <input class="f-input" type="date" name="date_emission" value="{{ facture.date_emission if facture else '' }}" required>
+                    </div>
+                    <div class="f-field span2">
+                        <label class="f-label">Contrat concerné <em>*</em></label>
+                        <select class="f-select" name="reference" required>
+                            <option value="">-- Choisir un contrat --</option>
+                            {% for c in contrats %}
+                                <option value="{{ c.reference }}" {% if facture and facture.reference == c.reference %}selected{% endif %}>
+                                    Contrat #{{ c.reference }} – {{ c.nom_societe }} ({{ c.ice }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="submit-btn" style="width:auto;">Enregistrer</button>
+                    <button type="button" class="cancel-btn" onclick='window.location.href="{{ url_for("factures.list_factures") }}"'>Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="preview-card">
+        <div class="prev-eyebrow">Aperçu facture</div>
+        <div class="prev-ref" id="preview-num">{{ facture.n_facture if facture else '000/00' }}</div>
+        <div class="prev-row"><span class="prev-key">Date</span><span id="preview-date" class="prev-val">—</span></div>
+        <div class="prev-row"><span class="prev-key">Contrat</span><span id="preview-contrat" class="prev-val">—</span></div>
+    </div>
+</div>
+<script>
+    const numInput = document.querySelector('input[name="n_facture"]');
+    const dateInput = document.querySelector('input[name="date_emission"]');
+    const contratSelect = document.querySelector('select[name="reference"]');
+    function updatePreview() {
+        if (numInput) document.getElementById('preview-num').innerText = numInput.value || '000/00';
+        if (dateInput && dateInput.value) document.getElementById('preview-date').innerText = dateInput.value;
+        if (contratSelect && contratSelect.selectedIndex > 0) {
+            const text = contratSelect.options[contratSelect.selectedIndex].text;
+            document.getElementById('preview-contrat').innerText = text.substring(0, 60);
+        } else {
+            document.getElementById('preview-contrat').innerText = '—';
+        }
+    }
+    if (numInput) numInput.addEventListener('input', updatePreview);
+    if (dateInput) dateInput.addEventListener('change', updatePreview);
+    if (contratSelect) contratSelect.addEventListener('change', updatePreview);
+    updatePreview();
+</script>
+{% endblock %}

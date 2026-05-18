@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ societe.nom_societe }}{% endblock %}
+{% block breadcrumb %}Sociétés / {{ societe.ice }}{% endblock %}
+{% block content %}
+<div class="detail-grid">
+    <div>
+        <div class="detail-hero">
+            <div>
+                <div class="dh-ref">{{ societe.ice }}</div>
+                <div class="dh-name">{{ societe.nom_societe }}</div>
+                <div class="dh-ice">ICE · {{ societe.ice }}</div>
+            </div>
+            <div>
+                <div class="dh-actions">
+                    <button class="icon-btn" onclick='window.location.href="{{ url_for("societes.edit_societe", ice=societe.ice) }}"'>✏</button>
+                    <button class="icon-btn" onclick='if(confirm("Supprimer cette société ?")) window.location.href="{{ url_for("societes.delete_societe", ice=societe.ice) }}"'>🗑</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+            <div class="block">
+                <div class="block-head"><div class="block-title">Gérant</div></div>
+                <div class="block-body" style="padding:0;">
+                    <table class="info-table">
+                        <tr><td>CIN</td><td>{{ gerant.cin_gerant }}</td></tr>
+                        <tr><td>Nom</td><td>{{ gerant.nom_dirigeant }}</td></tr>
+                        <tr><td>Téléphone</td><td>{{ gerant.tel_gerant }}</td></tr>
+                        <tr><td>Adresse</td><td>{{ gerant.adresse_gerant }}</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="block">
+                <div class="block-head"><div class="block-title">Contrats associés</div></div>
+                <div class="block-body" style="padding:0;">
+                    <table class="info-table">
+                        <tr><th>Réf.</th><th>Date début</th><th>Durée</th><th>Statut</th></tr>
+                        {% for c in contrats %}
+                        <tr onclick='window.location.href="{{ url_for("contrats.detail_contrat", ref=c.reference) }}"' style="cursor:pointer;">
+                            <td>{{ c.reference }}</td><td>{{ c.date_debut }}</td><td>{{ c.duree_mois }} mois</td><td>{{ c.statut }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4">Aucun contrat</td></tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+        <div class="preview-card">
+            <div class="prev-eyebrow">Informations</div>
+            <div class="prev-row"><span class="prev-key">ICE</span><span class="prev-val mono">{{ societe.ice }}</span></div>
+            <div class="prev-row"><span class="prev-key">Raison sociale</span><span class="prev-val">{{ societe.nom_societe }}</span></div>
+            <div class="prev-row"><span class="prev-key">Gérant</span><span class="prev-val">{{ gerant.nom_dirigeant }}</span></div>
+            <div class="prev-row"><span class="prev-key">Nombre de contrats</span><span class="prev-val">{{ contrats|length }}</span></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

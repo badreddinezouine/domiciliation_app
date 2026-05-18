@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Factures{% endblock %}
+{% block breadcrumb %}Factures{% endblock %}
+{% block content %}
+<div class="page-hero">
+    <div><div class="page-eyebrow">Finance</div><div class="page-h1">FACTURES<br><span>Émises</span></div></div>
+    <div><button class="tb-btn" onclick='window.location.href="{{ url_for("factures.add_facture") }}"'>+ Nouvelle facture</button></div>
+</div>
+<div class="filter-strip">
+    <span class="fs-label">Trier par</span>
+    <select id="sortBy" class="slim">
+        <option value="date">Date d'émission ↓</option>
+        <option value="num">Numéro ↑</option>
+    </select>
+</div>
+<div class="big-table" id="facturesTable">
+    <div class="bt-row header">
+        <div class="bth">N° Facture</div><div class="bth">Date émission</div><div class="bth">Contrat</div><div class="bth">Société</div><div class="bth"></div>
+    </div>
+    {% for f in factures %}
+    <div class="bt-row" data-date="{{ f.date_emission }}" data-num="{{ f.n_facture }}">
+        <div class="row-cell"><div class="bt-ref">{{ f.n_facture }}</div></div>
+        <div class="row-cell"><div class="bt-date">{{ f.date_emission }}</div></div>
+        <div class="row-cell"><div class="bt-date">{{ f.reference }}</div></div>
+        <div class="row-cell"><div class="bt-co">{{ f.nom_societe }}</div></div>
+        <div class="row-cell"><div class="row-acts">
+            <button class="icon-btn" onclick='window.location.href="{{ url_for("factures.edit_facture", n_facture=f.n_facture) }}"'>✏</button>
+            <button class="icon-btn" onclick='if(confirm("Supprimer ?")) window.location.href="{{ url_for("factures.delete_facture", n_facture=f.n_facture) }}"'>🗑</button>
+        </div></div>
+    </div>
+    {% endfor %}
+</div>
+<script>
+    const sortSelect = document.getElementById('sortBy');
+    const container = document.getElementById('facturesTable');
+    const rows = Array.from(container.querySelectorAll('.bt-row:not(.header)'));
+    function sortTable() {
+        const sortBy = sortSelect.value;
+        rows.sort((a,b) => {
+            if (sortBy === 'date') {
+                return b.getAttribute('data-date').localeCompare(a.getAttribute('data-date'));
+            } else {
+                let numA = a.getAttribute('data-num').replace(/[^0-9]/g,'');
+                let numB = b.getAttribute('data-num').replace(/[^0-9]/g,'');
+                return numA - numB;
+            }
+        });
+        rows.forEach(row => container.appendChild(row));
+    }
+    sortSelect.addEventListener('change', sortTable);
+    sortTable();
+</script>
+{% endblock %}

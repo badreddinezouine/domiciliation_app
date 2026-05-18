@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block breadcrumb %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="dash-grid">
+    <div class="dash-left">
+        <div class="hero-row">
+            <div class="hero-stat"><div class="hero-num gold">{{ total_actifs }}</div><div class="hero-lbl">Contrats Actifs</div><div class="hero-delta up">▲ +2 ce mois</div></div>
+            <div class="hero-stat"><div class="hero-num coral">{{ urgent_contrats|length }}</div><div class="hero-lbl">Expirent &lt;30j</div><div class="hero-delta warn">⚠ Action requise</div></div>
+            <div class="hero-stat"><div class="hero-num jade">{{ total_renouvellements }}</div><div class="hero-lbl">Renouvellements</div><div class="hero-delta up">↗ 2 en cours</div></div>
+            <div class="hero-stat"><div class="hero-num sky">{{ total_factures }}</div><div class="hero-lbl">Factures Émises</div><div class="hero-delta up">2025</div></div>
+        </div>
+
+        <div class="block">
+            <div class="block-head">
+                <div><div class="block-title">Contrats récents</div><div class="block-sub">Triés par date de fin</div></div>
+                <div class="block-actions"><!-- htmlhint inline-script-disabled:false --><button class="small-btn" onclick='window.location.href="{{ url_for("contrats.list_contrats") }}"'>Voir tout →</button></div>
+            </div>
+            <table class="c-table">
+                <thead><tr><th>Réf.</th><th>Société</th><th>Date fin</th><th>Statut</th><th>Progression</th><th></th></tr></thead>
+                <tbody>
+                {% for c in recent_contrats %}
+                <tr>
+                    <td><div class="ref-num">{{ c.reference }}</div></td>
+                    <td><div class="company-name">{{ c.nom_societe }}</div><div class="ice-code">{{ c.ice }}</div></td>
+                    <td><div class="date-cell {% if c.date_fin and (c.date_fin|string)[:10] <= today %}urgent{% endif %}">{{ c.date_fin }}</div></td>
+                    <td><span class="pill {% if c.statut == 'annulé' %}annule{% elif c.date_fin and c.date_fin <= today %}urgent{% else %}actif{% endif %}">{{ c.statut }}</span></td>
+                    <td><div class="dur-bar"><div class="dur-track"><div class="dur-fill mid" style="width:60%"></div></div><div class="dur-pct">60%</div></div></td>
+                    <!-- htmlhint inline-script-disabled:false --><td><div class="row-acts"><button class="icon-btn" onclick='window.location.href="{{ url_for("contrats.detail_contrat", ref=c.reference) }}"'>👁</button></div></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="dash-right">
+        <div class="alert-card">
+            <div class="alert-num">{{ urgent_contrats|length }}</div>
+            <div class="alert-title">Contrats urgents</div>
+            <div class="alert-sub">Expirent dans moins de 30 jours</div>
+            <div class="alert-list">
+                {% for c in urgent_contrats %}
+                <div class="al-item"><span class="al-name">{{ c.nom_societe }}</span><span class="al-days">{{ c.jours_restants }} jours</span></div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="block">
+            <div class="block-head"><div class="block-title">Par comptable</div></div>
+            <div class="block-body" style="padding:14px 18px;">
+                <div class="compta-rows">
+                    {% for comp in comptable_data %}
+                    <div class="cr"><span class="cr-name">{{ comp.nom }}</span><div class="cr-track"><div class="cr-bar" style="width:{{ (comp.count / total_actifs * 100) if total_actifs else 0 }}%"></div></div><span class="cr-num">{{ comp.count }}</span></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="block">
+            <div class="block-head"><div class="block-title">Activité</div></div>
+            <div style="padding:4px 18px 14px;">
+                <div class="feed">
+                    {% for act in recent_activity %}
+                    <div class="feed-item"><div class="feed-dot" style="background:{% if act.color == 'green' %}#166534{% elif act.color == 'gold' %}#b5780a{% elif act.color == 'red' %}#b91c1c{% else %}#1d4ed8{% endif %}"></div><div><div class="feed-text">{{ act.text|safe }}</div><div class="feed-time">{{ act.time }}</div></div></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

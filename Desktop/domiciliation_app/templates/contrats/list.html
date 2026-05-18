@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Contrats{% endblock %}
+{% block breadcrumb %}Contrats{% endblock %}
+{% block content %}
+<div class="page-hero"><div><div class="page-eyebrow">Gestion des contrats</div><div class="page-h1">CONTRATS<br><span>2025 — 2026</span></div></div><div><button class="tb-btn" onclick='window.location.href="{{ url_for("contrats.add_contrat") }}"'>+ Nouveau contrat</button></div></div>
+<div class="filter-strip"><span class="fs-label">Filtre</span><span class="fs-chip on" data-filter="all">Tous ({{ contrats|length }})</span><span class="fs-chip" data-filter="actif">Actifs</span><span class="fs-chip" data-filter="urgent">Urgents</span><span class="fs-chip" data-filter="renouv">Renouvelés</span><span class="fs-chip" data-filter="annule">Annulés</span></div>
+<div class="big-table"><div class="bt-row header"><div class="bth">Réf.</div><div class="bth">Société</div><div class="bth">Début</div><div class="bth">Fin</div><div class="bth">Durée</div><div class="bth">Statut</div><div class="bth">Comptable</div><div class="bth">Renouv.</div><div class="bth">Facture</div></div>
+{% for c in contrats %}<div class="bt-row" data-statut="{{ c.statut }}" data-jours="{{ c.jours_restants }}" onclick='window.location.href="{{ url_for("contrats.detail_contrat", ref=c.reference) }}"'>
+    <div class="row-cell"><div class="bt-ref {% if c.statut != 'annulé' %}active{% endif %}">{{ c.reference }}</div></div>
+    <div class="row-cell"><div class="bt-co">{{ c.nom_societe }}</div><div class="bt-ice">{{ c.ice }}</div></div>
+    <div class="row-cell"><div class="bt-date">{{ c.date_debut }}</div></div>
+    <div class="row-cell"><div class="bt-date {% if c.jours_restants < 30 and c.jours_restants >= 0 %}hot{% endif %}">{{ c.date_fin }} {% if c.jours_restants < 30 and c.jours_restants >= 0 %}⚠{% endif %}</div></div>
+    <div class="row-cell"><div class="bt-date">{{ c.duree_mois }} mois</div></div>
+    <div class="row-cell"><span class="pill {% if c.statut == 'annulé' %}annule{% elif c.jours_restants < 30 and c.jours_restants >= 0 %}urgent{% elif 'RENOUVELLEMENT' in c.statut %}renouv{% else %}actif{% endif %}">{{ c.statut }}</span></div>
+    <div class="row-cell"><div class="bt-date">{{ c.nom_comptable or '-' }}</div></div>
+    <div class="row-cell"><div class="renouv-dots">{% for i in range(c.nb_renouv) %}<span class="rdot done">{{ i+1 }}</span>{% endfor %}{% for i in range(2 - c.nb_renouv) %}<span class="rdot empty">{{ c.nb_renouv + i + 1 }}</span>{% endfor %}</div></div>
+    <div class="row-cell"><div class="bt-date">{{ c.n_facture if c.n_facture else '-' }}</div></div>
+</div>{% endfor %}</div>
+{% endblock %}

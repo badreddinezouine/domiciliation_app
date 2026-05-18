@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sociétés{% endblock %}
+{% block breadcrumb %}Sociétés{% endblock %}
+{% block content %}
+<div class="page-hero">
+    <div><div class="page-eyebrow">Clients</div><div class="page-h1">SOCIÉTÉS<br><span>Domiciliées</span></div></div>
+    <div><button class="tb-btn" onclick='window.location.href="{{ url_for("societes.add_societe") }}"'>+ Nouvelle société</button></div>
+</div>
+<div class="filter-strip">
+    <span class="fs-label">Recherche</span>
+    <input type="text" id="searchSociete" placeholder="Nom, ICE..." style="border:1px solid rgba(0,0,0,.12); border-radius:20px; padding:4px 12px;">
+    <div class="fs-spacer"></div>
+</div>
+<div class="big-table">
+    <div class="bt-row header">
+        <div class="bth">ICE</div><div class="bth">Raison sociale</div><div class="bth">Gérant</div><div class="bth"></div>
+    </div>
+    {% for s in societes %}
+    <div class="bt-row" data-nom="{{ s.nom_societe|lower }}" data-ice="{{ s.ice }}" onclick='window.location.href="{{ url_for("societes.detail_societe", ice=s.ice) }}"'>
+        <div class="row-cell"><div class="bt-ref">{{ s.ice }}</div></div>
+        <div class="row-cell"><div class="bt-co">{{ s.nom_societe }}</div></div>
+        <div class="row-cell"><div class="bt-date">{{ s.nom_dirigeant }}</div></div>
+        <div class="row-cell"><div class="row-acts">
+            <button class="icon-btn" onclick="event.stopPropagation();window.location.href='{{ url_for('societes.edit_societe', ice=s.ice) }}'">✏</button>
+            <button class="icon-btn" onclick="event.stopPropagation();if(confirm('Supprimer ?')) window.location.href='{{ url_for('societes.delete_societe', ice=s.ice) }}'">🗑</button>
+        </div></div>
+    </div>
+    {% endfor %}
+</div>
+<script>
+    document.getElementById('searchSociete').addEventListener('keyup', function(e) {
+        let val = e.target.value.toLowerCase();
+        document.querySelectorAll('.bt-row[data-nom]').forEach(row => {
+            let nom = row.getAttribute('data-nom');
+            let ice = row.getAttribute('data-ice');
+            row.style.display = (nom.includes(val) || ice.includes(val)) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}
